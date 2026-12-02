@@ -1,0 +1,16 @@
+    Updating crates.io index
+     Locking 5 packages to highest compatible versions
+      Adding byteorder-lite v0.1.0
+      Adding image v0.25.10
+      Adding moxcms v0.8.1
+      Adding png v0.18.1
+      Adding pxfm v0.1.30
+   Compiling pxfm v0.1.30
+   Compiling byteorder-lite v0.1.0
+   Compiling png v0.18.1
+   Compiling spike-compositor v0.1.0 (/home/daniel/projetosv2/crates/spike-compositor)
+   Compiling moxcms v0.8.1
+   Compiling image v0.25.10
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.76s
+     Running `target/debug/examples/cross_gpu`
+painter e compositor: EGL displays independentes; buffer 640x360 importado pelo fd; PNG=evidence/degrau-b-cross-gpu.png

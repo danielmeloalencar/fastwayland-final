@@ -1,0 +1,18 @@
+[package]
+name = "spike-compositor"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+gbm = { version = "0.18", default-features = false, features = ["drm-support"] }
+drm-fourcc = "2.2"
+khronos-egl = { version = "6", features = ["dynamic"] }
+libloading = "0.8"
+glow = "0.17"
+
+[dev-dependencies]
+libc = "0.2"
+image = { version = "0.25", default-features = false, features = ["png"] }

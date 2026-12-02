@@ -1,0 +1,70 @@
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+     Locking 28 packages to highest compatible versions
+      Adding anyhow v1.0.105
+      Adding bytemuck_derive v1.12.1
+      Adding drm v0.14.1
+      Adding drm-ffi v0.9.1
+      Adding drm-fourcc v2.2.0
+      Adding drm-sys v0.8.1
+      Adding errno v0.3.15
+      Adding gbm v0.18.0
+      Adding gbm-sys v0.4.0
+      Adding glow v0.16.0 (available: v0.18.0)
+      Adding khronos-egl v6.0.0
+      Adding linux-raw-sys v0.4.15
+      Adding linux-raw-sys v0.9.4
+      Adding linux-raw-sys v0.12.1
+      Adding rustix v0.38.44
+      Adding rustix v1.1.6
+      Adding slotmap v1.1.1
+      Adding version_check v0.9.5
+    Updating windows-sys v0.48.0 -> v0.59.0
+    Updating windows-targets v0.48.5 -> v0.52.6
+    Updating windows_aarch64_gnullvm v0.48.5 -> v0.52.6
+    Updating windows_aarch64_msvc v0.48.5 -> v0.52.6
+    Updating windows_i686_gnu v0.48.5 -> v0.52.6
+      Adding windows_i686_gnullvm v0.52.6
+    Updating windows_i686_msvc v0.48.5 -> v0.52.6
+    Updating windows_x86_64_gnu v0.48.5 -> v0.52.6
+    Updating windows_x86_64_gnullvm v0.48.5 -> v0.52.6
+    Updating windows_x86_64_msvc v0.48.5 -> v0.52.6
+ Downloading crates ...
+  Downloaded anyhow v1.0.105
+    Blocking waiting for file lock on build directory
+   Compiling rustix v1.1.6
+   Compiling bitflags v2.13.2
+   Compiling drm-sys v0.8.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling linux-raw-sys v0.9.4
+   Compiling rustix v0.38.44
+   Compiling drm-fourcc v2.2.0
+   Compiling gbm-sys v0.4.0
+   Compiling linux-raw-sys v0.4.15
+   Compiling anyhow v1.0.105
+   Compiling khronos-egl v6.0.0
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling once_cell v1.21.4
+   Compiling pin-project-lite v0.2.19
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling libloading v0.8.9
+   Compiling glow v0.16.0
+   Compiling tracing-core v0.1.36
+   Compiling drm-ffi v0.9.1
+   Compiling bytemuck_derive v1.12.1
+   Compiling bytemuck v1.25.2
+   Compiling drm v0.14.1
+   Compiling gbm v0.18.0
+   Compiling tracing-attributes v0.1.31
+   Compiling tracing v0.1.44
+   Compiling spike-compositor v0.1.0 (/home/daniel/projetosv2/crates/spike-compositor)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 39.90s
+     Running unittests src/lib.rs (target/debug/build/spike-compositor/1c817ad9afe40217/out/spike_compositor-1c817ad9afe40217)
+
+running 1 test
+test dmabuf::tests::a_buffer_rendered_on_one_context_is_readable_on_another ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.11s
+

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Spike Servo → DMA-BUF</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body {
+    font-family: sans-serif;
+    color: #edf4ff;
+    background: linear-gradient(135deg, #07172f 0%, #153c56 48%, #512e67 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scene { position: relative; width: 760px; height: 470px; }
+  .badge {
+    position: absolute; left: 32px; top: 20px;
+    font-size: 18px; letter-spacing: 3px; color: #7ce7e1;
+  }
+  .window {
+    position: absolute; left: 110px; top: 85px; width: 540px; height: 320px;
+    border: 3px solid rgba(255,255,255,.7); border-radius: 22px;
+    background: linear-gradient(160deg, rgba(31,50,78,.96), rgba(19,24,48,.94));
+    box-shadow: 0 25px 60px rgba(0,0,0,.45);
+    transform: rotate(-6deg);
+    filter: drop-shadow(18px 18px 12px rgba(124,231,225,.35));
+    mix-blend-mode: screen;
+    animation: breathe 1.2s ease-in-out infinite alternate;
+  }
+  .titlebar { height: 54px; padding: 15px 22px; background: rgba(255,255,255,.12); border-radius: 18px 18px 0 0; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 9px; }
+  .red { background: #ff6f7d; } .yellow { background: #ffd36a; } .green { background: #71e6b1; }
+  .content { padding: 26px 34px; }
+  h1 { font-size: 35px; margin: 0 0 16px; }
+  p { font-size: 21px; line-height: 1.45; margin: 10px 0; }
+  .proof { color: #7ce7e1; font-weight: bold; }
+  .warning { position: absolute; left: 110px; bottom: 5px; width: 540px; text-align: center; color: #ffd8a0; font-size: 17px; }
+  .swatch { position: absolute; right: 38px; bottom: 45px; width: 145px; height: 145px; border-radius: 50%; background: #ff6b8b; mix-blend-mode: multiply; opacity: .8; }
+  @keyframes breathe {
+    from { transform: rotate(-6deg) translateY(0); filter: drop-shadow(18px 18px 12px rgba(124,231,225,.25)); }
+    to { transform: rotate(-3deg) translateY(-8px); filter: drop-shadow(18px 18px 18px rgba(124,231,225,.55)); }
+  }
+</style>
+</head>
+<body>
+  <main class="scene">
+    <div class="badge">DEGRAU C · PINTURA REAL DO SERVO</div>
+    <section class="window">
+      <div class="titlebar"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+      <div class="content">
+        <h1>Servo → DMA-BUF</h1>
+        <p class="proof">CSS rotate + drop-shadow + blend</p>
+        <p>Segundo display EGL importou<br>este buffer, sem cópia de pixels entre contextos.</p>
+      </div>
+    </section>
+    <div class="swatch"></div>
+    <div class="warning">Isto prova a pintura da shell — não a incorporação de um cliente Wayland.</div>
+  </main>
+  <script>
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:-1000px;top:0;display:grid;grid-template-columns:120px 80px;width:200px';
+    var first = document.createElement('div');
+    var second = document.createElement('div');
+    probe.appendChild(first); probe.appendChild(second); document.body.appendChild(probe);
+    console.log('CSS grid declarado: ' + CSS.supports('display', 'grid'));
+    console.log('CSS grid medido: display=' + getComputedStyle(probe).display +
+      ' colunas=' + first.getBoundingClientRect().width + ',' + second.getBoundingClientRect().width +
+      ' segundo_x=' + (second.getBoundingClientRect().left - probe.getBoundingClientRect().left));
+    console.log('A shell usa flex/absolute e nao depende do resultado da sonda de grid.');
+  </script>
+</body>
+</html>

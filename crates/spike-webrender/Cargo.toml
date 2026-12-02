@@ -1,0 +1,16 @@
+[package]
+name = "spike-webrender"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+euclid = "0.22"
+gleam = "0.15"
+glutin = "0.28"
+image = { version = "0.24", default-features = false, features = ["png"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+webrender = { workspace = true }
+webrender_api = { workspace = true }
+winit = "0.26"

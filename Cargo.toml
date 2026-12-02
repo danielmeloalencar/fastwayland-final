@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/spike-compositor", "crates/spike-webrender"]
+exclude = ["crates/spike-servo"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+tracing = "0.1"
+webrender = { git = "https://github.com/servo/webrender.git", rev = "e1c924ebad9ffdfe8c8c606aba77eb3f888c396a" }
+webrender_api = { git = "https://github.com/servo/webrender.git", rev = "e1c924ebad9ffdfe8c8c606aba77eb3f888c396a" }
+
+[profile.release]
+debug = 1

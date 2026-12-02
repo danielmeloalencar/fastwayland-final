@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "spike-servo"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+euclid = "0.22"
+url = "2.5"
+dpi = "0.1"
+gleam = "0.15"
+glow = "0.17"
+image = { version = "0.25", default-features = false, features = ["png"] }
+surfman = { version = "0.13", features = ["chains"] }
+rustls = { version = "0.23", features = ["aws-lc-rs"] }
+spike-compositor = { path = "../spike-compositor" }
+
+[dependencies.servo]
+git = "https://github.com/servo/servo.git"
+rev = "0a5c50e52a65a13017290bc843afafe3758fd0ac"
+default-features = false
+features = ["bundled", "js_jit"]

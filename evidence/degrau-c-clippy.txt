@@ -1,0 +1,2 @@
+    Checking spike-servo v0.1.0 (/home/daniel/projetosv2/crates/spike-servo)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s

@@ -1,0 +1,42 @@
+[2m2026-12-02T19:38:46.672671Z[0m [33m WARN[0m [2mstorage::client_storage[0m[2m:[0m Failed to initialize ClientStorage engine into storage dir: SqliteFailure(Error { code: CannotOpen, extended_code: 14 }, Some("unable to open database file: /tmp/.tmp7JYnog/clientstorage/default_v1/reg.sqlite"))
+[2m2026-12-02T19:38:46.672940Z[0m [33m WARN[0m [2mstorage::client_storage[0m[2m:[0m Failed to initialize ClientStorage engine into storage dir: SqliteFailure(Error { code: CannotOpen, extended_code: 14 }, Some("unable to open database file: /tmp/.tmpZeyUPo/clientstorage/default_v1/reg.sqlite"))
+[2m2026-12-02T19:38:46.781030Z[0m [32m INFO[0m [2mwebrender::device::gl[0m[2m:[0m Renderer: NVIDIA GeForce RTX 3060/PCIe/SSE2
+[2m2026-12-02T19:38:46.781070Z[0m [32m INFO[0m [2mwebrender::device::gl[0m[2m:[0m Version: OpenGL ES 3.2 NVIDIA 620.70.10
+[2m2026-12-02T19:38:46.781077Z[0m [32m INFO[0m [2mwebrender::device::gl[0m[2m:[0m Max texture size: 16384
+[2m2026-12-02T19:38:46.781129Z[0m [32m INFO[0m [2mwebrender::device::gl[0m[2m:[0m GL context Gles 3.2
+[2m2026-12-02T19:38:46.781139Z[0m [32m INFO[0m [2mwebrender::device::gl[0m[2m:[0m GL texture cache TextureFormatPair { internal: BGRA8, external: BGRA8 }, bgra TextureFormatPair { internal: 37793, external: 32993 } swizzle Rgba, texture storage Always, depth 33190
+[2m2026-12-02T19:38:46.781707Z[0m [32m INFO[0m [2mwebrender::renderer::init[0m[2m:[0m WR FrameBuilderConfig { default_font_render_mode: Subpixel, dual_source_blending_is_supported: true, testing: false, gpu_supports_fast_clears: false, gpu_supports_advanced_blend: false, advanced_blend_is_coherent: true, gpu_supports_render_target_partial_update: true, external_images_require_copy: false, batch_lookback_count: 10, background_color: Some(ColorF { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }), compositor_kind: Draw { max_partial_present_rects: 0, draw_previous_partial_present_regions: false }, tile_size_override: None, max_surface_override: None, max_depth_ids: 4194304, max_target_size: 16384, force_invalidation: false, is_software: false, low_quality_pinch_zoom: false, max_shared_surface_size: 2048, enable_dithering: true }
+[2m2026-12-02T19:38:46.781817Z[0m [32m INFO[0m [2mwebrender::renderer::init[0m[2m:[0m using KHR
+[2m2026-12-02T19:38:46.781979Z[0m [32m INFO[0m [2mpaint::painter[0m[2m:[0m Running on NVIDIA GeForce RTX 3060/PCIe/SSE2 with OpenGL version OpenGL ES 3.2 NVIDIA 620.70.10
+[2m2026-12-02T19:38:46.794488Z[0m [33m WARN[0m [2mservo_constellation::constellation[0m[2m:[0m Pipeline(1,1): Visibility change for closed pipeline
+[2m2026-12-02T19:38:46.796329Z[0m [33m WARN[0m [2mscript::timers[0m[2m:[0m Resuming an already resumed timer.
+[2m2026-12-02T19:38:46.798697Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Cropping texture upload Box2D((0, 0), (0, 1)) to None
+[2m2026-12-02T19:38:46.798727Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Cropping texture upload Box2D((0, 0), (0, 1)) to None
+[2m2026-12-02T19:38:46.799222Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Cropping texture upload Box2D((0, 0), (0, 1)) to None
+[2m2026-12-02T19:38:46.803250Z[0m [32m INFO[0m [2mspike_servo[0m[2m:[0m page: CSS grid declarado: true [3mlevel[0m[2m=[0mLog
+[2m2026-12-02T19:38:46.827221Z[0m [32m INFO[0m [2mspike_servo[0m[2m:[0m page: CSS grid medido: display=grid colunas=120,80 segundo_x=120 [3mlevel[0m[2m=[0mLog
+[2m2026-12-02T19:38:46.827264Z[0m [32m INFO[0m [2mspike_servo[0m[2m:[0m page: A shell usa flex/absolute e nao depende do resultado da sonda de grid. [3mlevel[0m[2m=[0mLog
+[2m2026-12-02T19:38:46.843670Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for cs_clip_rectangle
+[2m2026-12-02T19:38:46.845349Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for cs_blur_COLOR_TARGET
+[2m2026-12-02T19:38:46.846597Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for ps_clear
+[2m2026-12-02T19:38:46.847072Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for cs_border_solid
+[2m2026-12-02T19:38:46.847913Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for ps_quad_textured_TEXTURE_2D
+[2m2026-12-02T19:38:46.849287Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for ps_quad_gradient_DITHERING
+[2m2026-12-02T19:38:46.851072Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for ps_quad_mask_FAST_PATH
+[2m2026-12-02T19:38:46.852666Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for ps_quad_box_shadow
+[2m2026-12-02T19:38:46.854391Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for brush_image_ALPHA_PASS_TEXTURE_2D
+[2m2026-12-02T19:38:46.856273Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for ps_text_run_ALPHA_PASS_TEXTURE_2D
+[2m2026-12-02T19:38:46.857736Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for cs_scale_TEXTURE_2D
+[2m2026-12-02T19:38:46.859305Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for brush_opacity_ALPHA_PASS
+[2m2026-12-02T19:38:46.860835Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for brush_image_ALPHA_PASS_ANTIALIASING_REPETITION_TEXTURE_2D
+[2m2026-12-02T19:38:46.862707Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for brush_image_ALPHA_PASS_DUAL_SOURCE_BLENDING_TEXTURE_2D
+[2m2026-12-02T19:38:46.864706Z[0m [33m WARN[0m [2mwebrender::device::gl[0m[2m:[0m Missing optimized shader source for composite_FAST_PATH_TEXTURE_2D
+METRICS frames=609 elapsed_s=5.308 paint_fps=114.73 mean_paint_ms=0.824 rss_mib=294.3 peak_rss_mib=294.3 screenshot=evidence/degrau-c-servo-dmabuf.png
+[2m2026-12-02T19:38:52.094393Z[0m [32m INFO[0m [2mwebrender::render_backend[0m[2m:[0m Recycling stats: Recycler { num_allocations: 0 }
+[2m2026-12-02T19:38:52.100528Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected
+[2m2026-12-02T19:38:52.100533Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected
+[2m2026-12-02T19:38:52.100539Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected
+[2m2026-12-02T19:38:52.100538Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected
+[2m2026-12-02T19:38:52.100528Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected
+[2m2026-12-02T19:38:52.100548Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected
+[2m2026-12-02T19:38:52.103846Z[0m [33m WARN[0m [2mprofile_traits::mem[0m[2m:[0m Error communicating with the memory profiler thread: Disconnected

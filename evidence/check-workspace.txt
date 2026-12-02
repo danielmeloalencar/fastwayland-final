@@ -1,0 +1,36 @@
+    Checking pxfm v0.1.30
+    Checking png v0.18.1
+    Checking byteorder-lite v0.1.0
+    Checking spike-compositor v0.1.0 (/home/daniel/projetosv2/crates/spike-compositor)
+    Checking moxcms v0.8.1
+    Checking image v0.25.10
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.02s
+   Compiling spike-compositor v0.1.0 (/home/daniel/projetosv2/crates/spike-compositor)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+   Compiling png v0.18.1
+   Compiling image v0.25.10
+   Compiling spike-compositor v0.1.0 (/home/daniel/projetosv2/crates/spike-compositor)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.65s
+     Running unittests src/lib.rs (target/debug/build/spike-compositor/66cd9e4747969890/out/spike_compositor-66cd9e4747969890)
+
+running 4 tests
+test dmabuf::tests::a_buffer_can_be_allocated_and_described ... ok
+test dmabuf::tests::a_fence_can_be_taken_for_submitted_work ... ok
+test dmabuf::tests::a_buffer_can_be_rendered_into_through_a_framebuffer ... ok
+test dmabuf::tests::a_buffer_rendered_on_one_context_is_readable_on_another ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running unittests src/main.rs (target/debug/build/spike-webrender/a348ddb254cf2089/out/spike_webrender-a348ddb254cf2089)
+
+running 1 test
+test tests::dummy_texture_has_expected_shape_and_transparent_corners ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests spike_compositor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
