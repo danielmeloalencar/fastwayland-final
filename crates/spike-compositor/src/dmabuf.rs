@@ -91,6 +91,38 @@ impl Dmabuf {
             offset: self.offset,
         })
     }
+
+    /// Rebuild a descriptor from the raw values an embedder hands over.
+    ///
+    /// The engine only passes plain integers across its boundary, so the side
+    /// that receives a buffer has to turn them back into this type in order to
+    /// import it. A fourcc or a modifier it cannot name is refused rather than
+    /// guessed at: importing with the wrong layout reads memory the wrong way.
+    pub fn from_parts(
+        fd: OwnedFd,
+        width: u32,
+        height: u32,
+        drm_format: u32,
+        modifier: u64,
+        stride: u32,
+        offset: u32,
+    ) -> Result<Self> {
+        Ok(Self {
+            fd,
+            width,
+            height,
+            format: DrmFourcc::try_from(drm_format)
+                .map_err(|_| anyhow!("unknown DRM fourcc {drm_format:#08x}"))?,
+            modifier: DrmModifier::from(modifier),
+            stride,
+            offset,
+        })
+    }
+
+    /// The fourcc as a plain integer, for handing a buffer to an engine API.
+    pub fn drm_format(&self) -> u32 {
+        self.format as u32
+    }
 }
 
 /// A GPU: one GBM device, one EGL display, one context.
@@ -600,6 +632,12 @@ pub struct Texture {
 impl Texture {
     pub fn raw(&self) -> glow::Texture {
         self.texture
+    }
+
+    /// The GL texture name, for APIs that want a bare `GLuint` — WebRender's
+    /// `ExternalImageSource::NativeTexture`, for instance.
+    pub fn id(&self) -> u32 {
+        self.texture.0.get()
     }
 }
 

@@ -1,0 +1,727 @@
+   Compiling servo-allocator v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/allocator)
+   Compiling servo-config-macro v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/config/macro)
+   Compiling servo-embedder-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/embedder)
+   Compiling servo-hyper-serde v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/hyper_serde)
+   Compiling servo-tracing v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/servo_tracing)
+   Compiling servo-media-derive v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/servo-media-derive)
+   Compiling servo-script-bindings v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/script_bindings)
+   Compiling servo-dom-struct v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/dom_struct)
+   Compiling servo-jstraceable-derive v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/jstraceable_derive)
+   Compiling servo-deny-public-fields v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/deny_public_fields)
+   Compiling servo-script v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/script)
+   Compiling servo-devtools v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/devtools)
+   Compiling servo-webvtt v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/webvtt)
+   Compiling servo-malloc-size-of v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/malloc_size_of)
+   Compiling servo-config v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/config)
+   Compiling servo-url v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/url)
+   Compiling servo-geometry v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/geometry)
+   Compiling servo-media-streams v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/streams)
+   Compiling servo-media-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/traits)
+   Compiling servo-timers v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/timers)
+   Compiling servo-xpath v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/xpath)
+   Compiling servo-media-webrtc v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/webrtc)
+   Compiling servo-base v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/base)
+   Compiling servo-profile-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/profile)
+   Compiling servo-pixels v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/pixels)
+   Compiling servo-media-player v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/player)
+   Compiling servo-background-hang-monitor-api v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/background_hang_monitor)
+   Compiling servo-background-hang-monitor v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/background_hang_monitor)
+warning: fields `stack_ptrs` and `count` are never read
+  --> /home/daniel/projetosv2/staging/servo-c2/components/background_hang_monitor/sampler.rs:27:5
+   |
+25 | pub struct NativeStack {
+   |            ----------- fields in this struct
+26 |     instruction_ptrs: [*mut std::ffi::c_void; MAX_NATIVE_FRAMES],
+27 |     stack_ptrs: [*mut std::ffi::c_void; MAX_NATIVE_FRAMES],
+   |     ^^^^^^^^^^
+28 |     count: usize,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `process_register` is never used
+  --> /home/daniel/projetosv2/staging/servo-c2/components/background_hang_monitor/sampler.rs:50:12
+   |
+41 | impl NativeStack {
+   | ---------------- method in this implementation
+...
+50 |     pub fn process_register(
+   |            ^^^^^^^^^^^^^^^^
+
+   Compiling servo-media-audio v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/audio)
+   Compiling servo-fonts-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/fonts)
+   Compiling servo-storage-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/storage)
+   Compiling servo-profile v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/profile)
+warning: `servo-background-hang-monitor` (lib) generated 2 warnings
+   Compiling servo-media v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/servo-media)
+   Compiling servo-media-dummy v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/backends/dummy)
+warning: servo-script-bindings@0.5.0: `uv ["run", "--frozen", "python"]` failed to run (is it installed?)
+warning: servo-script-bindings@0.5.0: `uv` not found - Falling back to the default python! If the build fails, please install uv and make sure it is in your PATH or make sure to provision a python environment >= python 3.11.
+   Compiling servo-paint-api v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/paint)
+   Compiling servo-webxr-api v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/webxr)
+   Compiling servo-default-resources v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/default-resources)
+   Compiling servo-wakelock v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/wakelock)
+warning: unused import: `std::thread`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/shared/paint/embedder_image.rs:16:5
+   |
+16 | use std::thread;
+   |     ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling servo-net-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/net)
+   Compiling servo-media-thread v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/media/media-thread)
+   Compiling servo-canvas-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/canvas)
+warning: `servo-paint-api` (lib) generated 1 warning (run `cargo fix --lib -p servo-paint-api` to apply 1 suggestion)
+   Compiling servo-devtools-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/devtools)
+   Compiling servo-fonts v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/fonts)
+   Compiling servo-storage v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/storage)
+   Compiling servo-webgl v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/webgl)
+   Compiling servo-constellation-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/constellation)
+   Compiling servo-net v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/net)
+   Compiling servo-canvas v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/canvas)
+   Compiling servo-script-traits v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/script)
+   Compiling servo-paint v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/paint)
+   Compiling servo-layout-api v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/shared/layout)
+   Compiling servo-metrics v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/metrics)
+   Compiling servo-constellation v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/constellation)
+warning: unused import: `GlobalScope`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/document/document_event_handler.rs:72:82
+   |
+72 |     ClipboardEvent, CompositionEvent, DataTransfer, Element, Event, EventTarget, GlobalScope,
+   |                                                                                  ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `script_bindings::error::Fallible`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlvideoelement.rs:26:5
+   |
+26 | use script_bindings::error::Fallible;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiobuffersourcenode.rs:74:18
+   |
+74 |             f32::MIN,
+   |                  ^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiobuffersourcenode.rs:75:18
+   |
+75 |             f32::MAX,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiobuffersourcenode.rs:86:18
+   |
+86 |             f32::MIN,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiobuffersourcenode.rs:87:18
+   |
+87 |             f32::MAX,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:55:18
+   |
+55 |             f32::MIN, // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:56:18
+   |
+56 |             f32::MAX, // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:67:18
+   |
+67 |             f32::MIN, // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:68:18
+   |
+68 |             f32::MAX, // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:79:18
+   |
+79 |             f32::MIN, // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:80:18
+   |
+80 |             f32::MAX, // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:91:18
+   |
+91 |             f32::MIN, // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:92:18
+   |
+92 |             f32::MAX, // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:103:18
+    |
+103 |             f32::MIN, // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:104:18
+    |
+104 |             f32::MAX, // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:115:18
+    |
+115 |             f32::MIN, // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:116:18
+    |
+116 |             f32::MAX, // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:127:18
+    |
+127 |             f32::MIN, // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:128:18
+    |
+128 |             f32::MAX, // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:139:18
+    |
+139 |             f32::MIN, // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:140:18
+    |
+140 |             f32::MAX, // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:151:18
+    |
+151 |             f32::MIN, // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/audiolistener.rs:152:18
+    |
+152 |             f32::MAX, // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:74:18
+   |
+74 |             f32::MIN,     // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:75:18
+   |
+75 |             f32::MAX,     // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:86:18
+   |
+86 |             f32::MIN,  // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:87:18
+   |
+87 |             f32::MAX,  // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:98:18
+   |
+98 |             f32::MIN,          // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:99:18
+   |
+99 |             f32::MAX,          // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:110:18
+    |
+110 |             f32::MIN,       // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/biquadfilternode.rs:111:18
+    |
+111 |             f32::MAX,       // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/constantsourcenode.rs:61:18
+   |
+61 |             f32::MIN,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/constantsourcenode.rs:62:18
+   |
+62 |             f32::MAX,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/gainnode.rs:64:18
+   |
+64 |             f32::MIN, // min value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/gainnode.rs:65:18
+   |
+65 |             f32::MAX, // max value
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/oscillatornode.rs:73:18
+   |
+73 |             f32::MIN,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/oscillatornode.rs:74:18
+   |
+74 |             f32::MAX,
+   |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:110:18
+    |
+110 |             f32::MIN,           // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:111:18
+    |
+111 |             f32::MAX,           // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:122:18
+    |
+122 |             f32::MIN,           // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:123:18
+    |
+123 |             f32::MAX,           // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:134:18
+    |
+134 |             f32::MIN,           // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:135:18
+    |
+135 |             f32::MAX,           // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:146:18
+    |
+146 |             f32::MIN,              // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:147:18
+    |
+147 |             f32::MAX,              // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:158:18
+    |
+158 |             f32::MIN,              // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:159:18
+    |
+159 |             f32::MAX,              // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:170:18
+    |
+170 |             f32::MIN,              // min value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/audio/pannernode.rs:171:18
+    |
+171 |             f32::MAX,              // max value
+    |                  ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:453:22
+    |
+453 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:454:22
+    |
+454 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:455:22
+    |
+455 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:456:22
+    |
+456 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:457:22
+    |
+457 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:458:22
+    |
+458 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:459:22
+    |
+459 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:460:22
+    |
+460 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:461:22
+    |
+461 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:462:22
+    |
+462 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:463:22
+    |
+463 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:464:22
+    |
+464 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:465:22
+    |
+465 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:466:22
+    |
+466 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:467:22
+    |
+467 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:468:22
+    |
+468 |                 f64::NAN,
+    |                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1001:26
+     |
+1001 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1002:26
+     |
+1002 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1005:26
+     |
+1005 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1006:26
+     |
+1006 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1007:26
+     |
+1007 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1008:26
+     |
+1008 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1009:26
+     |
+1009 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1010:26
+     |
+1010 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1013:26
+     |
+1013 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/geometry/dommatrixreadonly.rs:1014:26
+     |
+1014 |                     f64::NAN,
+     |                          ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:681:38
+    |
+681 |             duration: Cell::new(f64::NAN),
+    |                                      ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:687:51
+    |
+687 |             current_seek_position: Cell::new(f64::NAN),
+    |                                                   ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:1783:49
+     |
+1783 |             self.current_seek_position.set(f64::NAN);
+     |                                                 ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:1798:36
+     |
+1798 |             self.duration.set(f64::NAN);
+     |                                    ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:1990:45
+     |
+1990 |         self.current_seek_position.set(f64::NAN);
+     |                                             ^^^
+
+warning: use of deprecated constant `std::f64::MAX`: replaced by the `MAX` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:2020:50
+     |
+2020 |         let mut nearest_seekable_distance = f64::MAX;
+     |                                                  ^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:2088:45
+     |
+2088 |         self.current_seek_position.set(f64::NAN);
+     |                                             ^^^
+
+warning: use of deprecated constant `std::f64::INFINITY`: replaced by the `INFINITY` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:2572:30
+     |
+2572 |                 .map_or(f64::INFINITY, |duration| duration.as_secs_f64()),
+     |                              ^^^^^^^^
+
+warning: use of deprecated constant `std::f64::INFINITY`: replaced by the `INFINITY` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlmediaelement.rs:2644:45
+     |
+2644 |         let duration = duration.map_or(f64::INFINITY, |duration| duration.as_secs_f64());
+     |                                             ^^^^^^^^
+
+warning: use of deprecated constant `std::f64::NAN`: replaced by the `NAN` associated constant on `f64`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/form_controls/htmlinputelement.rs:1302:29
+     |
+1302 |             .unwrap_or(f64::NAN)
+     |                             ^^^
+
+warning: unused variable: `cx`
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/document/document.rs:2359:41
+     |
+2359 |     fn queue_document_completion(&self, cx: &mut JSContext) {
+     |                                         ^^ help: if this is intentional, prefix it with an underscore: `_cx`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `gamepad_task_source` is never used
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/tasks/task_manager.rs:144:34
+    |
+ 85 | impl TaskManager {
+    | ---------------- method in this implementation
+...
+144 |     task_source_functions!(self, gamepad_task_source, Gamepad);
+    |                                  ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `task_source_functions` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `advance_specific` is never used
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/animations/animationtimeline.rs:42:19
+   |
+26 | impl AnimationTimeline {
+   | ---------------------- method in this implementation
+...
+42 |     pub(crate) fn advance_specific(&self, by: Duration) {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `advance_specific` is never used
+  --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/animations/documenttimeline.rs:80:19
+   |
+34 | impl DocumentTimeline {
+   | --------------------- method in this implementation
+...
+80 |     pub(crate) fn advance_specific(&self, by: Duration) {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `get_snapshot` is never used
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/canvas/imagedata.rs:207:19
+    |
+ 47 | impl ImageData {
+    | -------------- method in this implementation
+...
+207 |     pub(crate) fn get_snapshot(&self, no_gc: &NoGC) -> Snapshot {
+    |                   ^^^^^^^^^^^^
+
+warning: method `advance_animation_timeline_for_testing` is never used
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/document/document.rs:4676:19
+     |
+3740 | impl Document {
+     | ------------- method in this implementation
+...
+4676 |     pub(crate) fn advance_animation_timeline_for_testing(&self, delta: TimeDuration) {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `get_or_init_webgpu_context` and `is_valid` are never used
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/html/embedded_content/htmlcanvaselement.rs:322:8
+    |
+184 | impl HTMLCanvasElement {
+    | ---------------------- methods in this implementation
+...
+322 |     fn get_or_init_webgpu_context(&self) -> Option<DomRoot<GPUCanvasContext>> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+376 |     pub(crate) fn is_valid(&self) -> bool {
+    |                   ^^^^^^^^
+
+warning: methods `duplicate` and `is_rejected` are never used
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/promise/promise.rs:112:19
+    |
+ 98 | impl Promise {
+    | ------------ methods in this implementation
+...
+112 |     pub(crate) fn duplicate(&self, cx: &mut JSContext) -> Rc<Promise> {
+    |                   ^^^^^^^^^
+...
+243 |     pub(crate) fn is_rejected(&self) -> bool {
+    |                   ^^^^^^^^^^^
+
+warning: method `advance_animation_clock` is never used
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/window/window.rs:2623:19
+     |
+2422 | impl Window {
+     | ----------- method in this implementation
+...
+2623 |     pub(crate) fn advance_animation_clock(&self, no_gc: &NoGC, delta: TimeDuration) {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `handle_tick_all_animations_for_testing` is never used
+    --> /home/daniel/projetosv2/staging/servo-c2/components/script/script_thread.rs:3306:19
+     |
+ 528 | impl ScriptThread {
+     | ----------------- associated function in this implementation
+...
+3306 |     pub(crate) fn handle_tick_all_animations_for_testing(no_gc: &NoGC, id: PipelineId) {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: this lint expectation is unfulfilled
+   --> /home/daniel/projetosv2/staging/servo-c2/components/script/dom/mod.rs:208:10
+    |
+208 | #[expect(unused)]
+    |          ^^^^^^
+    |
+    = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+   Compiling servo-layout v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/layout)
+   Compiling servo v0.5.0 (/home/daniel/projetosv2/staging/servo-c2/components/servo)
+warning: unused import: `GenericSender`
+  --> /home/daniel/projetosv2/staging/servo-c2/components/servo/servo.rs:45:52
+   |
+45 | use servo_base::generic_channel::{GenericCallback, GenericSender, RoutedReceiver};
+   |                                                    ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling spike-servo v0.1.0 (/home/daniel/projetosv2/crates/spike-servo)
+warning: `servo` (lib) generated 1 warning (run `cargo fix --lib -p servo` to apply 1 suggestion)
+warning: `servo-script` (lib) generated 97 warnings (run `cargo fix --lib -p servo-script` to apply 3 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 17s

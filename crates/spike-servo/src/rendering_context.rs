@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: MIT
 
 use std::cell::{Cell, RefCell};
+use std::num::NonZeroU32;
 use std::rc::Rc;
 use std::sync::Arc;
 
 use anyhow::{Context as _, Result};
 use dpi::PhysicalSize;
+use euclid::default::Size2D;
 use gleam::gl::{self, Gl};
 use glow::HasContext as _;
-use servo::{DeviceIntRect, RenderingContext, RgbaImage};
+use servo::{DeviceIntRect, EmbedderImageBuffer, EmbedderImageHandle, RenderingContext, RgbaImage};
 use spike_compositor::dmabuf::{Dmabuf, Framebuffer, Gpu, Texture};
 use surfman::Connection;
 
@@ -156,5 +158,39 @@ impl RenderingContext for DmabufRenderingContext {
 
     fn connection(&self) -> Option<Connection> {
         Some(self.webgl_connection.clone())
+    }
+
+    /// Imports an embedder-owned DMA-BUF as a texture in Servo's own GL context.
+    ///
+    /// WebRender locks an external image in the middle of a frame, so the GL
+    /// state it owns is saved and put back: this only borrows the context to
+    /// make one texture, it does not take over the frame.
+    fn import_embedder_image(&self, buffer: &EmbedderImageBuffer) -> Option<EmbedderImageHandle> {
+        let dmabuf = Dmabuf::from_parts(
+            buffer.fd.try_clone().ok()?,
+            buffer.width,
+            buffer.height,
+            buffer.drm_format,
+            buffer.modifier,
+            buffer.stride,
+            buffer.offset,
+        )
+        .ok()?;
+        self.gpu.make_current().ok()?;
+
+        // SAFETY: this context is current, and this only reads a binding.
+        let previous = unsafe { self.gpu.gl().get_parameter_i32(glow::TEXTURE_BINDING_2D) };
+        let texture = self.gpu.import(&dmabuf).ok()?;
+        // SAFETY: the context is current and `previous` is the binding read above.
+        unsafe {
+            let previous = NonZeroU32::new(previous.max(0) as u32).map(glow::NativeTexture);
+            self.gpu.gl().bind_texture(glow::TEXTURE_2D, previous);
+        }
+
+        Some(EmbedderImageHandle {
+            texture_id: texture.id(),
+            size: Size2D::new(buffer.width as i32, buffer.height as i32),
+            opaque: Box::new(texture),
+        })
     }
 }

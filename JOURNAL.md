@@ -76,3 +76,61 @@ Pesquisa upstream em 2026-12-02:
 - Igalia: o artigo oficial `Sovereign Tech Fund and Servo` (2026-11-11) confirma investimento em WebView API, embedders e múltiplos targets. O feed recente e as consultas limitadas aos blogs não encontraram esta proposta; o blog estático de Manuel Rego não ofereceu busca conclusiva.
 
 **Conclusão:** há base técnica e precedentes parciais, mas nenhuma resposta de mantenedor. Não se registra a ideia como aceita ou bem-vinda. Nenhuma issue, PR ou postagem foi criada; isso exigirá autorização do usuário.
+
+## 2026-12-02/03 — C2 delimitado: DMA-BUF real como `<img>` com CSS completo
+
+### O que foi implementado
+
+O C2 aprovado na seção 10 de `docs/spec/API-PROPOSAL.md` foi executado contra o Servo pinado em `servo/servo@0a5c50e52a65a13017290bc843afafe3758fd0ac`, num clone separado em `staging/servo-c2` (ignorado pelo git; `vendor/viewport/` não foi tocado). O patch completo, reaplicável, está em `docs/spec/patches/0001-embedder-image-c2.patch`; `scripts/c2-staging.sh` recria o checkout a partir do cache local do cargo e do patch.
+
+O patch tem **539 inserções / 16 remoções em 12 arquivos**. O núcleo é `components/shared/paint/embedder_image.rs` (345 linhas): registro de um descritor DMA-BUF por `WebView`, geração de `ImageKey`/`ExternalImageId`, URL opaca `viewport-embedder://…`, um handler `WebRenderImageHandlerType::Embedder`, update resource-only (`ImageUpdate::UpdateImage` + `DirtyRect::All`) e delete após o último `unlock`. O resto são adaptações pequenas: `Image::External` em `image_cache.rs`, os `match` de layout/replaced/favicon, o caso do esquema no `<img>` e o hook `RenderingContext::import_embedder_image`.
+
+No spike, `DmabufRenderingContext::import_embedder_image` importa o DMA-BUF no mesmo contexto GL do painter, devolvendo a textura nativa; nenhum readback acontece no hand-off. `crates/spike-servo/src/bin/c2_embedder_image.rs` produz o buffer num EGL display separado, registra-o, carrega uma página local com um `<img src="viewport-embedder://…">` e depois sobrescreve o conteúdo do mesmo buffer, chamando só `update_embedder_image`.
+
+### Evidência e resultado
+
+Comando do teste obrigatório:
+
+```sh
+VIEWPORT_REQUIRE_GPU=1 cargo test --test c2_embedder_image -- --nocapture
+```
+
+Resultado: **1 passed, 0 failed, 0 ignored, 0 measured** (`evidence/c2-test.txt`). O teste falha se `/dev/dri/renderD128` faltar com `VIEWPORT_REQUIRE_GPU=1`, então não existe skip silencioso.
+
+Métricas da execução final (`evidence/c2-run.txt`):
+
+| Métrica | Valor | O que prova |
+| --- | ---: | --- |
+| `img_changed` | 23728 | o conteúdo do `<img>` mudou depois do update |
+| `static_changed` | 0 | o resto da página não se moveu |
+| `img_painted` | 11849 | a região do `<img>` foi realmente composta |
+| `corner_is_page_background` | true | `rotate`/`clip-path` afastaram a imagem do canto |
+| `composited_differs_from_source` | true | `hue-rotate`/`mix-blend-mode` foram aplicados |
+| `css_transform` | `matrix(0.855951, 0.278115, -0.278115, 0.855951, 0, 0)` | `rotate(18deg) scale(0.9)` computado |
+| `css_filter` | `hue-rotate(120deg) drop-shadow(rgb(0, 200, 0) 0px 0px 18px)` | filtro computado |
+| `css_mix_blend_mode` | `difference` | blend computado |
+| `css_clip_path` | `inset(12px)` | clip computado |
+| `css_opacity` | `0.85` | opacidade computada |
+| `natural_width` / pós-update | `320` / `320` | o tamanho intrínseco veio do buffer e não mudou |
+| `cors_anonymous` / `cors_mode` | `320` / `anonymous` | o mesmo `<img>` com `crossorigin=anonymous` resolve o esquema externo |
+| `src_stable` | true | o DOM não mudou durante o update |
+| `invalid_update_refused` / `invalid_delete_refused` | true / true | IDs desconhecidos são recusados sem pânico |
+| `update_frames` | 1 | um frame de recurso, não uma reconstrução de página |
+
+O contador de relayout separa as fases pelos marcadores `C2 PHASE=UPDATE` e `C2 PHASE=CLOSE`: houve relayout ao carregar a página (incluindo as consultas de `getComputedStyle`), **zero** entre o update de recurso e o fechamento, e o relayout normal ao remover o elemento. O teste exige `update_reflows == 0`; um único relayout nessa janela falha o C2.
+
+As capturas `evidence/c2-css-composition.png` e `evidence/c2-after-update.png` mostram o antes/depois. O pico de RSS foi **290,5 MiB** na execução do teste (290,6 MiB na execução isolada), número de spike em build dev, não benchmark.
+
+### Limites honestos
+
+- CORS: `Image::External` é criada com `CorsStatus::Safe` porque o Servo não possui os bytes e a URL é uma capacidade opaca do embedder. O teste carrega o mesmo `<img>` com `crossorigin="anonymous"` e confirma `naturalWidth=320`, exercitando o caminho de CORS do `<img>`. Um teste de canvas 2D não foi adicionado porque, nesta revisão, `drawImage` só aceita `RasterImage` (`as_raster_image`), caminho que a imagem externa não usa.
+- Não há app xdg-shell, input, foco, hit-test, atomicidade DOM/commit, damage parcial, Vulkan/WebGPU, benchmark ou SDK. Nada disso foi fingido.
+- O patch ainda é local; nenhuma issue/PR foi aberta.
+
+### Verificação
+
+- `scripts/check.sh` verde: fmt, clippy, build e testes do workspace (4 testes de `spike-compositor`, 1 de `spike-webrender`). Log: `evidence/c2-check-workspace.txt`.
+- `cargo clippy --all-targets -- -D warnings` do crate isolado `spike-servo` passou; warnings do Servo são de dependência e não entram no `-D warnings` do crate. Log: `evidence/c2-clippy.txt`.
+- Build completo contra o staging: `evidence/c2-build.txt`.
+
+**GO-C2.** O buffer externo real ocupa um `<img>` comum, recebe `rotate`, `drop-shadow`, `filter`, `mix-blend-mode`, `clip-path` e `opacity` do próprio Servo/WebRender, aceita conteúdo novo sem tocar no DOM e sem relayout, e pode ser destruído sem crash. O diff ficou dentro do perímetro aprovado e não houve fork profundo nem hole-punch.

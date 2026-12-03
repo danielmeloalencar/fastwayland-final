@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MIT
 
-mod rendering_context;
-
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -11,12 +9,12 @@ use std::time::{Duration, Instant};
 use anyhow::{anyhow, Context as _, Result};
 use dpi::PhysicalSize;
 use glow::HasContext as _;
-use rendering_context::DmabufRenderingContext;
 use servo::{
     ConsoleLogLevel, EventLoopWaker, RenderingContext as _, ServoBuilder, WebView, WebViewBuilder,
     WebViewDelegate,
 };
 use spike_compositor::dmabuf::Gpu;
+use spike_servo::rendering_context::DmabufRenderingContext;
 use url::Url;
 
 const WIDTH: u32 = 960;

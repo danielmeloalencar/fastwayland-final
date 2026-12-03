@@ -1,0 +1,831 @@
+# C2 embedder image patch for servo/servo@0a5c50e52a65a13017290bc843afafe3758fd0ac
+# Apply with: git apply 0001-embedder-image-c2.patch
+
+ components/layout/display_list/mod.rs              |   2 +
+ components/layout/replaced.rs                      |   1 +
+ components/paint/paint.rs                          |   8 +-
+ components/paint/painter.rs                        |  16 +-
+ .../dom/html/documentmetadata/htmllinkelement.rs   |   3 +
+ .../dom/html/embedded_content/htmlimageelement.rs  |  74 ++++-
+ components/servo/lib.rs                            |   3 +
+ components/servo/webview.rs                        |  54 ++++
+ components/shared/net/image_cache.rs               |  14 +-
+ components/shared/paint/embedder_image.rs          | 345 +++++++++++++++++++++
+ components/shared/paint/lib.rs                     |  25 ++
+ components/shared/paint/rendering_context.rs       |  10 +
+ 12 files changed, 539 insertions(+), 16 deletions(-)
+
+diff --git a/components/layout/display_list/mod.rs b/components/layout/display_list/mod.rs
+index 52f0bd2e4ce..c311b772a10 100644
+--- a/components/layout/display_list/mod.rs
++++ b/components/layout/display_list/mod.rs
+@@ -1833,6 +1833,7 @@ impl<'a> BuilderForBoxFragment<'a> {
+ 
+                     let image_wr_key = match image {
+                         CachedImage::Raster(raster_image) => raster_image.id,
++                        CachedImage::External(external_image) => Some(external_image.image_key),
+                         CachedImage::Vector(vector_image) => {
+                             let scale = builder.device_pixel_ratio.get();
+                             let default_size: DeviceIntSize =
+@@ -2095,6 +2096,7 @@ impl<'a> BuilderForBoxFragment<'a> {
+             Ok(ResolvedImage::Image { image, size }) => {
+                 let image_key = match image {
+                     CachedImage::Raster(raster_image) => raster_image.id,
++                    CachedImage::External(external_image) => Some(external_image.image_key),
+                     CachedImage::Vector(vector_image) => {
+                         let scale = builder.device_pixel_ratio.get();
+                         let size = Size2D::new(size.width * scale, size.height * scale).to_i32();
+diff --git a/components/layout/replaced.rs b/components/layout/replaced.rs
+index 318f9238fd9..9de0e4749c0 100644
+--- a/components/layout/replaced.rs
++++ b/components/layout/replaced.rs
+@@ -514,6 +514,7 @@ impl ReplacedContents {
+                 .as_ref()
+                 .and_then(|image| match image {
+                     Image::Raster(raster_image) => raster_image.id,
++                    Image::External(image) => Some(image.image_key),
+                     Image::Vector(vector_image) => {
+                         let scale = layout_context.style_context.device_pixel_ratio();
+                         let width = object_fit_size.width.scale_by(scale.0).to_px();
+diff --git a/components/paint/paint.rs b/components/paint/paint.rs
+index df7311ca1a0..af8c53d89ec 100644
+--- a/components/paint/paint.rs
++++ b/components/paint/paint.rs
+@@ -22,8 +22,8 @@ use image::RgbaImage;
+ use log::{debug, warn};
+ use paint_api::rendering_context::RenderingContext;
+ use paint_api::{
+-    PaintMessage, PaintProxy, PainterSurfmanDetails, PainterSurfmanDetailsMap,
+-    WebRenderExternalImageIdManager, WebViewTrait,
++    CrossProcessPaintApi, PaintMessage, PaintProxy, PainterSurfmanDetails,
++    PainterSurfmanDetailsMap, WebRenderExternalImageIdManager, WebViewTrait,
+ };
+ use profile_traits::mem::{
+     ProcessReports, ProfilerRegistration, Report, ReportKind, perform_memory_report,
+@@ -314,6 +314,10 @@ impl Paint {
+         self.webrender_external_image_id_manager.clone()
+     }
+ 
++    pub fn cross_process_paint_api(&self) -> CrossProcessPaintApi {
++        self.paint_proxy.cross_process_paint_api.clone()
++    }
++
+     pub fn webxr_running(&self) -> bool {
+         #[cfg(feature = "webxr")]
+         {
+diff --git a/components/paint/painter.rs b/components/paint/painter.rs
+index de088e3a862..614fbb91a65 100644
+--- a/components/paint/painter.rs
++++ b/components/paint/painter.rs
+@@ -23,8 +23,9 @@ use paint_api::largest_contentful_paint_candidate::LCPCandidate;
+ use paint_api::rendering_context::RenderingContext;
+ use paint_api::viewport_description::ViewportDescription;
+ use paint_api::{
+-    ImageUpdate, PipelineExitSource, SendableFrameTree, SerializableDisplayListPayload,
+-    SerializableImageData, WebRenderExternalImageHandlers, WebRenderImageHandlerType, WebViewTrait,
++    EmbedderExternalImages, ImageUpdate, PipelineExitSource, SendableFrameTree,
++    SerializableDisplayListPayload, SerializableImageData, WebRenderExternalImageHandlers,
++    WebRenderImageHandlerType, WebViewTrait,
+ };
+ use profile_traits::time::{ProfilerCategory, ProfilerChan};
+ use profile_traits::time_profile;
+@@ -179,6 +180,17 @@ impl Painter {
+             WebRenderImageHandlerType::WebGpu,
+         );
+ 
++        // Set WebRender external image handler for embedder-owned DMA-BUFs. The
++        // import is delegated to the embedder's `RenderingContext`, which owns
++        // the EGL display these buffers belong to.
++        let embedder_rendering_context = rendering_context.clone();
++        external_image_handlers.set_handler(
++            Box::new(EmbedderExternalImages::new(move |buffer| {
++                embedder_rendering_context.import_embedder_image(buffer)
++            })),
++            WebRenderImageHandlerType::Embedder,
++        );
++
+         WindowGLContext::initialize_image_handler(&mut external_image_handlers);
+ 
+         let embedder_to_constellation_sender = paint.embedder_to_constellation_sender.clone();
+diff --git a/components/script/dom/html/documentmetadata/htmllinkelement.rs b/components/script/dom/html/documentmetadata/htmllinkelement.rs
+index 8065db6de72..fe70e06b61d 100644
+--- a/components/script/dom/html/documentmetadata/htmllinkelement.rs
++++ b/components/script/dom/html/documentmetadata/htmllinkelement.rs
+@@ -863,6 +863,9 @@ impl HTMLLinkElement {
+ 
+         match image {
+             Image::Raster(raster_image) => send_rasterized_favicon_to_embedder(&raster_image),
++            Image::External(_) => {
++                debug!("Embedder external images are not rasterized into an embedder favicon");
++            },
+             Image::Vector(vector_image) => {
+                 // This size is completely arbitrary.
+                 let size = DeviceIntSize::new(250, 250);
+diff --git a/components/script/dom/html/embedded_content/htmlimageelement.rs b/components/script/dom/html/embedded_content/htmlimageelement.rs
+index 97c7d3524f6..10f33c414e6 100644
+--- a/components/script/dom/html/embedded_content/htmlimageelement.rs
++++ b/components/script/dom/html/embedded_content/htmlimageelement.rs
+@@ -14,7 +14,7 @@ use js::context::{JSContext, NoGC};
+ use js::rust::HandleObject;
+ use mime::{self, Mime};
+ use net_traits::image_cache::{
+-    Image, ImageCache, ImageCacheResult, ImageLoadListener, ImageOrMetadataAvailable,
++    EmbedderImage, Image, ImageCache, ImageCacheResult, ImageLoadListener, ImageOrMetadataAvailable,
+     ImageResponse, PendingImageId,
+ };
+ use net_traits::request::{CorsSettings, Destination, Initiator, RequestId};
+@@ -22,6 +22,7 @@ use net_traits::{
+     FetchMetadata, FetchResponseMsg, NetworkError, ReferrerPolicy, ResourceFetchTiming,
+ };
+ use num_traits::ToPrimitive;
++use paint_api::{EMBEDDER_IMAGE_SCHEME, lookup_embedder_image};
+ use pixels::{CorsStatus, ImageMetadata, Snapshot};
+ use script_bindings::cell::DomRefCell;
+ use servo_url::ServoUrl;
+@@ -290,6 +291,27 @@ impl HTMLImageElement {
+     fn fetch_image(&self, img_url: &ServoUrl, cx: &mut js::context::JSContext) {
+         let window = self.owner_window();
+ 
++        if img_url.scheme() == EMBEDDER_IMAGE_SCHEME {
++            match lookup_embedder_image(window.webview_id(), img_url) {
++                Some(image) => self.process_image_response(
++                    ImageResponse::Loaded(
++                        Image::External(EmbedderImage {
++                            image_key: image.image_key,
++                            metadata: ImageMetadata {
++                                width: image.width,
++                                height: image.height,
++                            },
++                            cors_status: CorsStatus::Safe,
++                        }),
++                        img_url.clone(),
++                    ),
++                    cx,
++                ),
++                None => self.process_image_response(ImageResponse::FailedToLoadOrDecode, cx),
++            }
++            return;
++        }
++
+         let cache_result = window.image_cache().get_cached_image_status(
+             img_url.clone(),
+             window.origin().immutable().clone(),
+@@ -826,11 +848,24 @@ impl HTMLImageElement {
+                 // crossorigin attribute's mode, and, if that mode is not No CORS, the node
+                 // document's origin.
+                 let window = self.owner_window();
+-                let response = window.image_cache().get_image(
+-                    image_url.clone(),
+-                    window.origin().immutable().clone(),
+-                    cors_setting_for_element(self.upcast()),
+-                );
++                let response = if image_url.scheme() == EMBEDDER_IMAGE_SCHEME {
++                    lookup_embedder_image(window.webview_id(), &image_url).map(|image| {
++                        Image::External(EmbedderImage {
++                            image_key: image.image_key,
++                            metadata: ImageMetadata {
++                                width: image.width,
++                                height: image.height,
++                            },
++                            cors_status: CorsStatus::Safe,
++                        })
++                    })
++                } else {
++                    window.image_cache().get_image(
++                        image_url.clone(),
++                        window.origin().immutable().clone(),
++                        cors_setting_for_element(self.upcast()),
++                    )
++                };
+ 
+                 // Step 7.4. If the list of available images contains an entry for key, then:
+                 if let Some(image) = response {
+@@ -982,11 +1017,28 @@ impl HTMLImageElement {
+         // Step 15. If the list of available images contains an entry for key, then set image
+         // request's image data to that of the entry. Continue to the next step.
+         let window = self.owner_window();
+-        let cache_result = window.image_cache().get_cached_image_status(
+-            image_url.clone(),
+-            window.origin().immutable().clone(),
+-            cors_setting_for_element(self.upcast()),
+-        );
++        let cache_result = if image_url.scheme() == EMBEDDER_IMAGE_SCHEME {
++            match lookup_embedder_image(window.webview_id(), &image_url) {
++                Some(image) => ImageCacheResult::Available(ImageOrMetadataAvailable::ImageAvailable {
++                    image: Image::External(EmbedderImage {
++                        image_key: image.image_key,
++                        metadata: ImageMetadata {
++                            width: image.width,
++                            height: image.height,
++                        },
++                        cors_status: CorsStatus::Safe,
++                    }),
++                    url: image_url.clone(),
++                }),
++                None => ImageCacheResult::FailedToLoadOrDecode,
++            }
++        } else {
++            window.image_cache().get_cached_image_status(
++                image_url.clone(),
++                window.origin().immutable().clone(),
++                cors_setting_for_element(self.upcast()),
++            )
++        };
+ 
+         let change_type = ChangeType::Environment {
+             selected_source: selected_source.clone(),
+diff --git a/components/servo/lib.rs b/components/servo/lib.rs
+index f7a33d88ca3..a73189f8f9c 100644
+--- a/components/servo/lib.rs
++++ b/components/servo/lib.rs
+@@ -75,6 +75,9 @@ pub use net_traits::CookieSource;
+ // fleshed out public domains API if we want to expose it.
+ pub use net_traits::pub_domains::is_reg_domain;
+ pub use paint::WebRenderDebugOption;
++pub use paint_api::embedder_image::{
++    EMBEDDER_IMAGE_SCHEME, EmbedderImageBuffer, EmbedderImageHandle, EmbedderImageInfo,
++};
+ pub use paint_api::rendering_context::{
+     OffscreenRenderingContext, RenderingContext, SoftwareRenderingContext, WindowRenderingContext,
+ };
+diff --git a/components/servo/webview.rs b/components/servo/webview.rs
+index 92dc2f359e4..86638b6c0fb 100644
+--- a/components/servo/webview.rs
++++ b/components/servo/webview.rs
+@@ -21,6 +21,10 @@ use image::RgbaImage;
+ use log::debug;
+ use paint_api::WebViewTrait;
+ use paint_api::rendering_context::RenderingContext;
++use paint_api::{
++    EmbedderImageBuffer, delete_embedder_image, register_embedder_image,
++    register_embedder_image_async, update_embedder_image,
++};
+ use servo_base::Epoch;
+ use servo_base::generic_channel::GenericSender;
+ use servo_base::id::WebViewId;
+@@ -742,6 +746,56 @@ impl WebView {
+         self.inner().servo.paint().render(self.id());
+     }
+ 
++    /// Registers an embedder-owned DMA-BUF as an opaque external image source.
++    /// The returned URL may be used as the `src` of an `<img>` element.
++    pub fn register_embedder_image(&self, buffer: EmbedderImageBuffer) -> Option<ServoUrl> {
++        let webview_id = self.id();
++        let servo = self.inner().servo.clone();
++        let mut id_manager = servo.paint().webrender_external_image_id_manager();
++        register_embedder_image(
++            &servo.paint().cross_process_paint_api(),
++            &mut id_manager,
++            webview_id,
++            buffer,
++        )
++    }
++
++    /// Asynchronous variant of `register_embedder_image`: the caller must pump
++    /// the event loop until the returned `Receiver` resolves.
++    pub fn register_embedder_image_async(
++        &self,
++        buffer: EmbedderImageBuffer,
++    ) -> servo_base::generic_channel::GenericReceiver<Option<ServoUrl>> {
++        let webview_id = self.id();
++        let servo = self.inner().servo.clone();
++        let mut id_manager = servo.paint().webrender_external_image_id_manager();
++        register_embedder_image_async(
++            &servo.paint().cross_process_paint_api(),
++            &mut id_manager,
++            webview_id,
++            buffer,
++        )
++    }
++
++    /// Marks an already registered embedder image as resource-dirty in WebRender.
++    pub fn update_embedder_image(&self, url: &ServoUrl) -> bool {
++        let servo = self.inner().servo.clone();
++        update_embedder_image(&servo.paint().cross_process_paint_api(), self.id(), url)
++    }
++
++    /// Deletes an embedder image and releases its WebRender resource.
++    pub fn delete_embedder_image(&self, url: &ServoUrl) -> bool {
++        let webview_id = self.id();
++        let servo = self.inner().servo.clone();
++        let mut id_manager = servo.paint().webrender_external_image_id_manager();
++        delete_embedder_image(
++            &servo.paint().cross_process_paint_api(),
++            &mut id_manager,
++            webview_id,
++            url,
++        )
++    }
++
+     /// Get the [`UserContentManager`] associated with this [`WebView`].
+     pub fn user_content_manager(&self) -> Option<Rc<UserContentManager>> {
+         self.inner().user_content_manager.clone()
+diff --git a/components/shared/net/image_cache.rs b/components/shared/net/image_cache.rs
+index d2f835e8011..e58459cf512 100644
+--- a/components/shared/net/image_cache.rs
++++ b/components/shared/net/image_cache.rs
+@@ -49,6 +49,16 @@ pub type VectorImageId = PendingImageId;
+ pub enum Image {
+     Raster(#[conditional_malloc_size_of] Arc<RasterImage>),
+     Vector(VectorImage),
++    External(EmbedderImage),
++}
++
++#[derive(Clone, Debug, MallocSizeOf)]
++pub struct EmbedderImage {
++    #[ignore_malloc_size_of = "A WebRender resource identifier; the pixels belong to the embedder"]
++    pub image_key: ImageKey,
++    pub metadata: ImageMetadata,
++    #[ignore_malloc_size_of = "The pixel storage is owned by the embedder"]
++    pub cors_status: CorsStatus,
+ }
+ 
+ #[derive(Clone, Debug, Deserialize, MallocSizeOf, Serialize)]
+@@ -64,6 +74,7 @@ impl Image {
+         match self {
+             Image::Vector(image, ..) => image.metadata,
+             Image::Raster(image) => image.metadata,
++            Image::External(image) => image.metadata,
+         }
+     }
+ 
+@@ -71,13 +82,14 @@ impl Image {
+         match self {
+             Image::Vector(image) => image.cors_status,
+             Image::Raster(image) => image.cors_status,
++            Image::External(image) => image.cors_status,
+         }
+     }
+ 
+     pub fn as_raster_image(&self) -> Option<Arc<RasterImage>> {
+         match self {
+             Image::Raster(image) => Some(image.clone()),
+-            Image::Vector(..) => None,
++            Image::Vector(..) | Image::External(..) => None,
+         }
+     }
+ }
+diff --git a/components/shared/paint/embedder_image.rs b/components/shared/paint/embedder_image.rs
+new file mode 100644
+index 00000000000..19cc542f374
+--- /dev/null
++++ b/components/shared/paint/embedder_image.rs
+@@ -0,0 +1,345 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
++
++//! Embedder-owned external images.
++//!
++//! This is intentionally narrow: an embedder keeps the pixel storage, Servo
++//! only receives an opaque descriptor and can make that storage the source of
++//! a WebRender image.
++
++use std::any::Any;
++use std::collections::HashMap;
++use std::os::fd::OwnedFd;
++use std::sync::atomic::{AtomicU64, Ordering};
++use std::sync::{Arc, LazyLock};
++use std::thread;
++
++use euclid::default::Size2D as UntypedSize2D;
++use parking_lot::Mutex;
++use rustc_hash::FxHashMap;
++use servo_base::id::WebViewId;
++use servo_url::ServoUrl;
++use webrender_api::{
++    ExternalImageId, ExternalImageData, ExternalImageType, ImageBufferKind, ImageDescriptor,
++    ImageDescriptorFlags, ImageFormat, ImageKey,
++};
++
++use crate::{
++    CrossProcessPaintApi, PaintMessage, SerializableImageData, WebRenderExternalImageApi,
++    WebRenderExternalImageIdManager, WebRenderImageHandlerType,
++};
++use webrender_api::ExternalImageSource;
++
++/// The scheme used by URLs which refer to an embedder-owned external image.
++pub const EMBEDDER_IMAGE_SCHEME: &str = "viewport-embedder";
++
++/// A DMA-BUF descriptor supplied by the embedder.
++#[derive(Debug)]
++pub struct EmbedderImageBuffer {
++    pub fd: OwnedFd,
++    pub width: u32,
++    pub height: u32,
++    pub stride: u32,
++    pub offset: u32,
++    pub drm_format: u32,
++    pub modifier: u64,
++}
++
++/// A GL texture imported by the embedder's rendering context.
++pub struct EmbedderImageHandle {
++    pub texture_id: u32,
++    pub size: UntypedSize2D<i32>,
++    /// The opaque object keeping the imported texture alive. It is destroyed
++    /// when this handle is dropped by the embedder's handler.
++    pub opaque: Box<dyn Any>,
++}
++#[derive(Debug)]
++struct EmbedderImageEntry {
++    webview_id: WebViewId,
++    image_key: ImageKey,
++    external_id: ExternalImageId,
++    descriptor: ImageDescriptor,
++    buffer: EmbedderImageBuffer,
++}
++
++impl EmbedderImageEntry {
++    fn external_image_data(&self) -> SerializableImageData {
++        SerializableImageData::External(ExternalImageData {
++            id: self.external_id,
++            channel_index: 0,
++            image_type: ExternalImageType::TextureHandle(ImageBufferKind::Texture2D),
++            normalized_uvs: false,
++        })
++    }
++}
++
++#[derive(Default)]
++struct EmbedderImageRegistryInner {
++    by_url: HashMap<ServoUrl, Arc<EmbedderImageEntry>>,
++    by_external: FxHashMap<ExternalImageId, Arc<EmbedderImageEntry>>,
++}
++
++static REGISTRY: LazyLock<Mutex<EmbedderImageRegistryInner>> =
++    LazyLock::new(|| Mutex::new(EmbedderImageRegistryInner::default()));
++static NEXT_EMBEDDER_IMAGE_ID: AtomicU64 = AtomicU64::new(1);
++
++/// Information about a registered image usable by layout and script.
++#[derive(Clone, Copy, Debug)]
++pub struct EmbedderImageInfo {
++    pub image_key: ImageKey,
++    pub width: u32,
++    pub height: u32,
++}
++
++fn image_url(id: u64) -> Option<ServoUrl> {
++    ServoUrl::parse(&format!("{EMBEDDER_IMAGE_SCHEME}://{id:016x}")).ok()
++}
++
++/// Registers an embedder buffer as a WebRender image and returns its opaque URL.
++pub fn register_embedder_image(
++    paint_api: &CrossProcessPaintApi,
++    id_manager: &mut WebRenderExternalImageIdManager,
++    webview_id: WebViewId,
++    buffer: EmbedderImageBuffer,
++) -> Option<ServoUrl> {
++    if buffer.width == 0 || buffer.height == 0 {
++        return None;
++    }
++
++    let id = NEXT_EMBEDDER_IMAGE_ID.fetch_add(1, Ordering::Relaxed);
++    let url = image_url(id)?;
++    let image_key = paint_api.generate_image_key_blocking(webview_id)?;
++    let external_id = id_manager.next_id(WebRenderImageHandlerType::Embedder);
++    let descriptor = ImageDescriptor::new(
++        buffer.width as i32,
++        buffer.height as i32,
++        ImageFormat::BGRA8,
++        ImageDescriptorFlags::empty(),
++    );
++
++    paint_api.add_image(
++        image_key,
++        descriptor,
++        SerializableImageData::External(ExternalImageData {
++            id: external_id,
++            channel_index: 0,
++            image_type: ExternalImageType::TextureHandle(ImageBufferKind::Texture2D),
++            normalized_uvs: false,
++        }),
++        false,
++    );
++
++    let entry = Arc::new(EmbedderImageEntry {
++        webview_id,
++        image_key,
++        external_id,
++        descriptor,
++        buffer,
++    });
++
++    let mut registry = REGISTRY.lock();
++    registry.by_url.insert(url.clone(), entry.clone());
++    registry.by_external.insert(external_id, entry);
++    Some(url)
++}
++
++/// Asynchronous registration: returns a receiver that resolves once the
++/// image key has been allocated and the image is fully registered.
++/// The embedder must pump the event loop until the receiver is ready.
++pub fn register_embedder_image_async(
++    paint_api: &CrossProcessPaintApi,
++    id_manager: &mut WebRenderExternalImageIdManager,
++    webview_id: WebViewId,
++    buffer: EmbedderImageBuffer,
++) -> servo_base::generic_channel::GenericReceiver<Option<ServoUrl>> {
++    let (sender, receiver) = servo_base::generic_channel::channel().unwrap();
++
++    if buffer.width == 0 || buffer.height == 0 {
++        let _ = sender.send(None);
++        return receiver;
++    }
++
++    let id = NEXT_EMBEDDER_IMAGE_ID.fetch_add(1, Ordering::Relaxed);
++    let Some(url) = image_url(id) else {
++        let _ = sender.send(None);
++        return receiver;
++    };
++
++    let external_id = id_manager.next_id(WebRenderImageHandlerType::Embedder);
++    let descriptor = ImageDescriptor::new(
++        buffer.width as i32,
++        buffer.height as i32,
++        ImageFormat::BGRA8,
++        ImageDescriptorFlags::empty(),
++    );
++
++    // Request an image key from the Paint thread. We create a channel and
++    // send the GenerateImageKey message with our sender.
++    let (key_sender, key_receiver) = servo_base::generic_channel::channel().unwrap();
++    paint_api
++        .0
++        .send(PaintMessage::GenerateImageKey(webview_id, key_sender))
++        .ok();
++
++    // We can't wait here, but we can spawn a simple closure that waits for
++    // the key and then completes the registration. Since we don't have a
++    // task system, we use a thread that does the blocking wait, then sends
++    // the result on our channel.
++    let paint_api_clone = paint_api.clone();
++    let buffer_clone = buffer;
++    let url_clone = url.clone();
++    let descriptor_clone = descriptor;
++    let external_id_clone = external_id;
++    let webview_id_clone = webview_id;
++
++    std::thread::spawn(move || {
++        let Some(image_key) = key_receiver.recv().ok() else {
++            let _ = sender.send(None);
++            return;
++        };
++
++        paint_api_clone.add_image(
++            image_key,
++            descriptor_clone,
++            SerializableImageData::External(ExternalImageData {
++                id: external_id_clone,
++                channel_index: 0,
++                image_type: ExternalImageType::TextureHandle(ImageBufferKind::Texture2D),
++                normalized_uvs: false,
++            }),
++            false,
++        );
++
++        let entry = Arc::new(EmbedderImageEntry {
++            webview_id: webview_id_clone,
++            image_key,
++            external_id: external_id_clone,
++            descriptor: descriptor_clone,
++            buffer: buffer_clone,
++        });
++
++        let mut registry = REGISTRY.lock();
++        registry.by_url.insert(url_clone.clone(), entry.clone());
++        registry.by_external.insert(external_id_clone, entry);
++
++        let _ = sender.send(Some(url_clone));
++    });
++
++    receiver
++}
++
++/// Sends a resource-only update to WebRender for an already registered image.
++pub fn update_embedder_image(
++    paint_api: &CrossProcessPaintApi,
++    webview_id: WebViewId,
++    url: &ServoUrl,
++) -> bool {
++    let entry = {
++        let registry = REGISTRY.lock();
++        registry
++            .by_url
++            .get(url)
++            .filter(|entry| entry.webview_id == webview_id)
++            .cloned()
++    };
++    let Some(entry) = entry else {
++        return false;
++    };
++
++    paint_api.update_image(entry.image_key, entry.descriptor, entry.external_image_data(), None);
++    paint_api.generate_frame(vec![webview_id.into()]);
++    true
++}
++
++/// Deletes both the registry entry and its WebRender image resource.
++pub fn delete_embedder_image(
++    paint_api: &CrossProcessPaintApi,
++    id_manager: &mut WebRenderExternalImageIdManager,
++    webview_id: WebViewId,
++    url: &ServoUrl,
++) -> bool {
++    let entry = {
++        let mut registry = REGISTRY.lock();
++        let entry = registry
++            .by_url
++            .get(url)
++            .filter(|entry| entry.webview_id == webview_id)
++            .cloned();
++        if let Some(entry) = entry.as_ref() {
++            registry.by_url.remove(url);
++            registry.by_external.remove(&entry.external_id);
++        }
++        entry
++    };
++    let Some(entry) = entry else {
++        return false;
++    };
++
++    paint_api.delete_image(entry.image_key);
++    id_manager.remove(&entry.external_id);
++    paint_api.generate_frame(vec![webview_id.into()]);
++    true
++}
++
++pub fn lookup_embedder_image(webview_id: WebViewId, url: &ServoUrl) -> Option<EmbedderImageInfo> {
++    let registry = REGISTRY.lock();
++    let entry = registry.by_url.get(url)?;
++    if entry.webview_id != webview_id {
++        return None;
++    }
++    Some(EmbedderImageInfo {
++        image_key: entry.image_key,
++        width: entry.buffer.width,
++        height: entry.buffer.height,
++    })
++}
++
++fn external_embedder_image(id: ExternalImageId) -> Option<Arc<EmbedderImageEntry>> {
++    REGISTRY.lock().by_external.get(&id).cloned()
++}
++
++/// WebRender handler for embedder-owned images. The embedder supplies the
++/// import function because the concrete rendering context is embedder-specific.
++pub struct EmbedderExternalImages<Import>
++where
++    Import: FnMut(&EmbedderImageBuffer) -> Option<EmbedderImageHandle>,
++{
++    import: Import,
++    locked: FxHashMap<u64, EmbedderImageHandle>,
++}
++
++impl<Import> EmbedderExternalImages<Import>
++where
++    Import: FnMut(&EmbedderImageBuffer) -> Option<EmbedderImageHandle>,
++{
++    pub fn new(import: Import) -> Self {
++        Self {
++            import,
++            locked: FxHashMap::default(),
++        }
++    }
++}
++
++impl<Import> WebRenderExternalImageApi for EmbedderExternalImages<Import>
++where
++    Import: FnMut(&EmbedderImageBuffer) -> Option<EmbedderImageHandle>,
++{
++    fn lock(&mut self, id: u64) -> (ExternalImageSource<'_>, UntypedSize2D<i32>) {
++        let Some(entry) = external_embedder_image(ExternalImageId(id)) else {
++            return (ExternalImageSource::Invalid, UntypedSize2D::zero());
++        };
++        let Some(handle) = (self.import)(&entry.buffer) else {
++            return (ExternalImageSource::Invalid, UntypedSize2D::zero());
++        };
++
++        let texture_id = handle.texture_id;
++        let size = handle.size;
++        self.locked.insert(id, handle);
++        (ExternalImageSource::NativeTexture(texture_id), size)
++    }
++
++    fn unlock(&mut self, id: u64) {
++        self.locked.remove(&id);
++    }
++}
+diff --git a/components/shared/paint/lib.rs b/components/shared/paint/lib.rs
+index 7336f7997ff..c747fab7a33 100644
+--- a/components/shared/paint/lib.rs
++++ b/components/shared/paint/lib.rs
+@@ -23,6 +23,7 @@ use surfman::{Adapter, Connection};
+ use webrender_api::{DocumentId, FontVariation};
+ 
+ pub mod display_list;
++pub mod embedder_image;
+ pub mod largest_contentful_paint_candidate;
+ pub mod rendering_context;
+ pub mod viewport_description;
+@@ -38,6 +39,11 @@ use serde::{Deserialize, Serialize};
+ use servo_base::generic_channel::{
+     self, GenericCallback, GenericReceiver, GenericSender, GenericSharedMemory,
+ };
++pub use embedder_image::{
++    EMBEDDER_IMAGE_SCHEME, EmbedderExternalImages, EmbedderImageBuffer, EmbedderImageHandle,
++    EmbedderImageInfo, delete_embedder_image, lookup_embedder_image, register_embedder_image,
++    register_embedder_image_async, update_embedder_image,
++};
+ pub use webrender_api::ExternalImageSource;
+ use webrender_api::units::{DevicePixel, LayoutVector2D, TexelRect};
+ use webrender_api::{
+@@ -583,6 +589,7 @@ pub enum WebRenderImageHandlerType {
+     WebGl,
+     Media,
+     WebGpu,
++    Embedder,
+ }
+ 
+ /// List of WebRender external images to be shared among all external image
+@@ -625,6 +632,8 @@ pub struct WebRenderExternalImageHandlers {
+     media_handler: Option<Box<dyn WebRenderExternalImageApi>>,
+     /// WebGPU handler.
+     webgpu_handler: Option<Box<dyn WebRenderExternalImageApi>>,
++    /// Embedder-owned external image handler.
++    embedder_handler: Option<Box<dyn WebRenderExternalImageApi>>,
+     /// A [`WebRenderExternalImageIdManager`] responsible for creating new [`ExternalImageId`]s.
+     /// This is shared with the WebGL, WebGPU, and hardware-accelerated media threads and
+     /// all other instances of [`WebRenderExternalImageHandlers`] -- one per WebRender instance.
+@@ -637,6 +646,7 @@ impl WebRenderExternalImageHandlers {
+             webgl_handler: Default::default(),
+             media_handler: Default::default(),
+             webgpu_handler: Default::default(),
++            embedder_handler: Default::default(),
+             id_manager,
+         }
+     }
+@@ -654,6 +664,7 @@ impl WebRenderExternalImageHandlers {
+             WebRenderImageHandlerType::WebGl => self.webgl_handler = Some(handler),
+             WebRenderImageHandlerType::Media => self.media_handler = Some(handler),
+             WebRenderImageHandlerType::WebGpu => self.webgpu_handler = Some(handler),
++            WebRenderImageHandlerType::Embedder => self.embedder_handler = Some(handler),
+         }
+     }
+ }
+@@ -703,6 +714,17 @@ impl ExternalImageHandler for WebRenderExternalImageHandlers {
+                     source,
+                 }
+             },
++            WebRenderImageHandlerType::Embedder => {
++                let (source, size) = self.embedder_handler.as_mut().unwrap().lock(key.0);
++                let texture_id = match source {
++                    ExternalImageSource::NativeTexture(texture_id) => texture_id,
++                    _ => panic!("Embedder external image handler returned a non-texture source"),
++                };
++                ExternalImage {
++                    uv: TexelRect::new(0.0, size.height as f32, size.width as f32, 0.0),
++                    source: ExternalImageSource::NativeTexture(texture_id),
++                }
++            },
+         }
+     }
+ 
+@@ -719,6 +741,9 @@ impl ExternalImageHandler for WebRenderExternalImageHandlers {
+             WebRenderImageHandlerType::WebGpu => {
+                 self.webgpu_handler.as_mut().unwrap().unlock(key.0)
+             },
++            WebRenderImageHandlerType::Embedder => {
++                self.embedder_handler.as_mut().unwrap().unlock(key.0)
++            },
+         };
+     }
+ }
+diff --git a/components/shared/paint/rendering_context.rs b/components/shared/paint/rendering_context.rs
+index 6eda5da3941..80ec6708828 100644
+--- a/components/shared/paint/rendering_context.rs
++++ b/components/shared/paint/rendering_context.rs
+@@ -27,6 +27,8 @@ use surfman::{
+ };
+ use webrender_api::units::{DeviceIntRect, DevicePixel};
+ 
++use crate::embedder_image::{EmbedderImageBuffer, EmbedderImageHandle};
++
+ /// The `RenderingContext` trait defines a set of methods for managing
+ /// an OpenGL or GLES rendering context.
+ /// Implementors of this trait are responsible for handling the creation,
+@@ -80,6 +82,14 @@ pub trait RenderingContext {
+     fn connection(&self) -> Option<Connection> {
+         None
+     }
++    /// Imports an embedder-owned DMA-BUF into this rendering context.
++    /// Implementations which do not support embedder images return `None`.
++    fn import_embedder_image(
++        &self,
++        _buffer: &EmbedderImageBuffer,
++    ) -> Option<EmbedderImageHandle> {
++        None
++    }
+     /// Return the [`RefreshDriver`] for this [`RenderingContext`]. If `None` is returned,
+     /// then the default timer-based [`RefreshDriver`] will be used.
+     fn refresh_driver(&self) -> Option<Rc<dyn RefreshDriver>> {

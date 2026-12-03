@@ -1,0 +1,63 @@
+C2 PHASE=LOAD
+2026-12-03T01:30:58.270904Z  WARN storage::client_storage: Failed to initialize ClientStorage engine into storage dir: SqliteFailure(Error { code: CannotOpen, extended_code: 14 }, Some("unable to open database file: /tmp/.tmpwfYyQk/clientstorage/default_v1/reg.sqlite"))
+2026-12-03T01:30:58.271074Z  WARN storage::client_storage: Failed to initialize ClientStorage engine into storage dir: SqliteFailure(Error { code: CannotOpen, extended_code: 14 }, Some("unable to open database file: /tmp/.tmphqukBw/clientstorage/default_v1/reg.sqlite"))
+2026-12-03T01:30:58.288674Z  WARN script::timers: Resuming an already resumed timer.
+C2 METRIC url=viewport-embedder://0000000000000001
+C2 METRIC invalid_update_refused=true
+C2 METRIC invalid_delete_refused=true
+**** Reflow(Pipeline(1,1)) => UpdateTheRendering, RestyleReason(DOMChanged | PendingRestyles)
+2026-12-03T01:30:58.290924Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.290949Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.291300Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.299701Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.299722Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.299750Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.299945Z  WARN script::timers: Resuming an already resumed timer.
+2026-12-03T01:30:58.300313Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.300332Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+2026-12-03T01:30:58.300357Z  WARN webrender::device::gl: Cropping texture upload Box2D((0, 0), (0, 1)) to None
+**** Reflow(Pipeline(1,2)) => UpdateTheRendering, RestyleReason(StylesheetsChanged | DOMChanged | PendingRestyles)
+**** Reflow(Pipeline(1,2)) => UpdateTheRendering, RestyleReason(0x0)
+2026-12-03T01:30:58.321164Z  WARN webrender::device::gl: Missing optimized shader source for ps_quad_textured_TEXTURE_2D
+2026-12-03T01:30:58.322716Z  WARN webrender::device::gl: Missing optimized shader source for brush_blend_ALPHA_PASS
+2026-12-03T01:30:58.325246Z  WARN webrender::device::gl: Missing optimized shader source for cs_scale_TEXTURE_2D
+2026-12-03T01:30:58.326075Z  WARN webrender::device::gl: Missing optimized shader source for cs_blur_COLOR_TARGET
+2026-12-03T01:30:58.327387Z  WARN webrender::device::gl: Missing optimized shader source for brush_image_ALPHA_PASS_TEXTURE_2D
+2026-12-03T01:30:58.329863Z  WARN webrender::device::gl: Missing optimized shader source for brush_opacity_ALPHA_PASS
+2026-12-03T01:30:58.331275Z  WARN webrender::device::gl: Missing optimized shader source for ps_clear
+2026-12-03T01:30:58.331702Z  WARN webrender::device::gl: Missing optimized shader source for ps_text_run_ALPHA_PASS_DUAL_SOURCE_BLENDING_TEXTURE_2D
+2026-12-03T01:30:58.333423Z  WARN webrender::device::gl: Missing optimized shader source for brush_mix_blend_ALPHA_PASS
+2026-12-03T01:30:58.335607Z  WARN webrender::device::gl: Missing optimized shader source for composite_FAST_PATH_TEXTURE_2D
+**** Reflow(Pipeline(1,2)) => LayoutQuery(ResolvedStyleQuery(NonCustom(NonCustomPropertyId(182)))), RestyleReason(0x0)
+**** Reflow(Pipeline(1,2)) => LayoutQuery(ResolvedStyleQuery(NonCustom(NonCustomPropertyId(135)))), RestyleReason(0x0)
+**** Reflow(Pipeline(1,2)) => LayoutQuery(ResolvedStyleQuery(NonCustom(NonCustomPropertyId(38)))), RestyleReason(0x0)
+**** Reflow(Pipeline(1,2)) => LayoutQuery(ResolvedStyleQuery(NonCustom(NonCustomPropertyId(124)))), RestyleReason(0x0)
+**** Reflow(Pipeline(1,2)) => LayoutQuery(ResolvedStyleQuery(NonCustom(NonCustomPropertyId(162)))), RestyleReason(0x0)
+C2 PHASE=UPDATE
+C2 METRIC img_changed=23728
+C2 METRIC static_changed=0
+C2 METRIC img_painted=11849
+C2 METRIC corner_is_page_background=true
+C2 METRIC centre_pixel=rgba(58,255,255,255)
+C2 METRIC composited_differs_from_source=true
+C2 METRIC natural_width=320
+C2 METRIC natural_width_after_update=320
+C2 METRIC cors_anonymous=320
+C2 METRIC cors_mode=anonymous
+C2 METRIC css_transform=matrix(0.855951, 0.278115, -0.278115, 0.855951, 0, 0)
+C2 METRIC css_filter=hue-rotate(120deg) drop-shadow(rgb(0, 200, 0) 0px 0px 18px)
+C2 METRIC css_mix_blend_mode=difference
+C2 METRIC css_clip_path=inset(12px)
+C2 METRIC css_opacity=0.85
+C2 METRIC src_stable=true
+C2 METRIC update_frames=1
+C2 PHASE=CLOSE
+**** Reflow(Pipeline(1,2)) => UpdateTheRendering, RestyleReason(PendingRestyles)
+C2 RESULT ok=1 rss_mib=290.6 peak_rss_mib=290.6 evidence=/home/daniel/projetosv2/evidence
+2026-12-03T01:31:00.413481Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected
+2026-12-03T01:31:00.413481Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected
+2026-12-03T01:31:00.413498Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected
+2026-12-03T01:31:00.413481Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected
+2026-12-03T01:31:00.413485Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected
+2026-12-03T01:31:00.413481Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected
+2026-12-03T01:31:00.416208Z  WARN profile_traits::mem: Error communicating with the memory profiler thread: Disconnected

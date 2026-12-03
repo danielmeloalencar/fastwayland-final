@@ -21,7 +21,6 @@ rustls = { version = "0.23", features = ["aws-lc-rs"] }
 spike-compositor = { path = "../spike-compositor" }
 
 [dependencies.servo]
-git = "https://github.com/servo/servo.git"
-rev = "0a5c50e52a65a13017290bc843afafe3758fd0ac"
+path = "../../staging/servo-c2/components/servo"
 default-features = false
 features = ["bundled", "js_jit"]
