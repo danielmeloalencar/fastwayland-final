@@ -134,3 +134,33 @@ As capturas `evidence/c2-css-composition.png` e `evidence/c2-after-update.png` m
 - Build completo contra o staging: `evidence/c2-build.txt`.
 
 **GO-C2.** O buffer externo real ocupa um `<img>` comum, recebe `rotate`, `drop-shadow`, `filter`, `mix-blend-mode`, `clip-path` e `opacity` do próprio Servo/WebRender, aceita conteúdo novo sem tocar no DOM e sem relayout, e pode ser destruído sem crash. O diff ficou dentro do perímetro aprovado e não houve fork profundo nem hole-punch.
+
+## 2026-12-03 — C3 proposto, sem código e sem submissão upstream
+
+Foi criado `docs/spec/C3-PROPOSAL.md` na branch `spike/C3-proposal`, a partir do C2 em `d69c630`.
+O documento delimita o próximo degrau como **proposta para decisão do dono**, não como
+implementação: cliente Wayland real em outro processo como fonte de um `<img>`, input/foco de volta
+ao cliente, commits sincronizados por época e medição de latência. Nenhum código C3, nenhum patch
+novo de motor e nenhuma alteração em `vendor/viewport/` foram feitos.
+
+A análise conferiu os pontos que o C2 não cobre e que o C3 precisa resolver: o C2 guarda um único
+`EmbedderImageBuffer` e não troca buffers; não há getter público da época de rendering; o
+`Fragment::hit_test` não tem braço para `Fragment::Image` e o `HitTest` do paint traversal não
+visita imagens; o `spike-compositor` não tem frontend Wayland; e o `Dmabuf` do Smithay pode ter
+múltiplos planos, transformação e escala que o C2 não aceita. O desenho proposto usa o hit-test de
+layout (que já inverso-projeta `transform`) para mapear o ponto ao buffer, um servidor Wayland
+mínimo com Smithay 0.7, `ImageUpdate::UpdateImage(..., Some(epoch))` com o `FrameDelayer`, release
+do `wl_buffer` só depois do `unlock` e frame callbacks só depois de `paint` + `present`.
+
+O GO técnico do C3 exige: cliente real visível no `<img>` com CSS; atualização sem relayout; 3
+buffers reciclados sem starvation; input dentro de ±1 px sob `rotate`/`scale`; foco de teclado
+entrando/saindo; `image_epoch <= display_list_epoch` em todo frame; callbacks paceados pelo paint;
+buffers inválidos recusados sem pânico; teste GPU com zero skip; e medição de latência com
+p50/p95/máximo. O GO de produto é separado: p95 de input→pixels ≤ 3 frames a 60 Hz e commit→paint
+≤ 1 frame em build release. Se o mecanismo passar e a latência não, o resultado é GO técnico com
+NO-GO de produto, sem maquiar o número.
+
+Também foi criado `docs/spec/UPSTREAM-PITCH.md`, um rascunho em inglês que referencia
+`API-PROPOSAL.md`, o patch C2 e a evidência, com perguntas de desenho para mantenedores. **Ele não
+foi submetido**; nenhuma issue, PR ou postagem foi criada. O C2 continua GO e o C3 aguarda
+aprovação explícita do dono antes de qualquer implementação.
